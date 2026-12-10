@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: femus-backend
 spec:
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: femus-backend
@@ -24,3 +26,10 @@ spec:
             cpu: "500m"
         ports:
         - containerPort: 8000
+        volumeMounts:
+        - name: backend-data
+          mountPath: /app/data
+      volumes:
+      - name: backend-data
+        persistentVolumeClaim:
+          claimName: femus-backend-data
