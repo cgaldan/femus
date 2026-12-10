@@ -77,7 +77,9 @@ export default function MessagesPage() {
   const [hasOlder, setHasOlder] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const messagesRef = useRef<Message[]>([]);
-  messagesRef.current = messages;
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   // Scroll bookkeeping:
   //  - preLoadScrollRef captures pre-prepend scroll metrics so we can restore

@@ -18,7 +18,9 @@ export function InfiniteScrollSentinel({
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const cbRef = useRef(onIntersect);
-  cbRef.current = onIntersect;
+  useEffect(() => {
+    cbRef.current = onIntersect;
+  }, [onIntersect]);
 
   useEffect(() => {
     if (!enabled || !ref.current) return;

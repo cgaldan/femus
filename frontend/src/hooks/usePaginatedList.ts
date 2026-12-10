@@ -38,34 +38,35 @@ export function usePaginatedList<T>(
   const hasMoreRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
   const getKeyRef = useRef(getKey);
-  getKeyRef.current = getKey;
+  useEffect(() => {
+    getKeyRef.current = getKey;
+  }, [getKey]);
 
-  loadingRef.current = loading;
-  hasMoreRef.current = hasMore;
-
+  
   const loadMore = useCallback(async () => {
     if (loadingRef.current || !hasMoreRef.current) return;
-
+    
     abortRef.current?.abort();
     const ctl = new AbortController();
     abortRef.current = ctl;
-
+    
     loadingRef.current = true;
     setLoading(true);
     setError(null);
-
+    
     try {
       const offset = offsetRef.current;
       const page = await fetcher({ limit: pageSize, offset, signal: ctl.signal });
       if (ctl.signal.aborted) return;
       offsetRef.current = offset + page.items.length;
+      const key = getKeyRef.current;
       setItems((prev) => {
-        const key = getKeyRef.current;
         if (!key) return [...prev, ...page.items];
         const seen = new Set(prev.map(key));
         const novel = page.items.filter((it) => !seen.has(key(it)));
         return novel.length === page.items.length ? [...prev, ...page.items] : [...prev, ...novel];
       });
+      hasMoreRef.current = page.hasMore;
       setHasMore(page.hasMore);
     } catch (e) {
       if (ctl.signal.aborted) return;
