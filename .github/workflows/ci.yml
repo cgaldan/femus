@@ -59,4 +59,4 @@ jobs:
               run: |
                     image="ghcr.io/cgaldan/femus-backend:sha-${GITHUB_SHA}"
                     docker build --platform linux/amd64 -t "$image" ./backend
-                    docker push "$image"
+                    docker push --platform linux/amd64 "$image"
