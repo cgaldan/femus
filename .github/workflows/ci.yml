@@ -37,3 +37,26 @@ jobs:
             - run: npm ci
             - run: npm run lint
             - run: npm run build
+
+    publish-backend:
+        needs: [backend, frontend]
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Log in to GHCR
+              env: 
+                GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                    printf '%s\n' "$GHCR_TOKEN" |
+                    docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+            - name: Build and publish backend image
+              run: |
+                    image="ghcr.io/cgaldan/femus-backend:sha-${GITHUB_SHA}"
+                    docker build --platform linux/amd64 -t "$image" ./backend
+                    docker push "$image"
