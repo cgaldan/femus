@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: femus-frontend
+spec:
+  selector:
+    matchLabels:
+      app: femus-frontend
+  template:
+    metadata:
+      labels:
+        app: femus-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: femus-frontend:k8s-local
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 3000
