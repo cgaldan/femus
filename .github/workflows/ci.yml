@@ -41,7 +41,20 @@ jobs:
     publish-backend:
         needs: [backend, frontend]
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        runs-on: ubuntu-latest
+        runs-on: ${{ matrix.runner }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - runner: ubuntu-latest
+                      platform: linux/amd64
+                      tag_suffix: ''
+                    - runner: ubuntu-24.04-arm
+                      platform: linux/arm64
+                      tag_suffix: '-arm64'
+        env:
+            IMAGE_PLATFORM: ${{ matrix.platform }}
+            IMAGE_TAG_SUFFIX: ${{ matrix.tag_suffix }}
         permissions:
             contents: read
             packages: write
@@ -57,16 +70,16 @@ jobs:
 
             - name: Build and publish backend image
               run: |
-                    image="ghcr.io/cgaldan/femus-backend:sha-${GITHUB_SHA}"
-                    docker build --platform linux/amd64 -t "$image" ./backend
-                    docker push --platform linux/amd64 "$image"
+                    image="ghcr.io/cgaldan/femus-backend:sha-${GITHUB_SHA}${IMAGE_TAG_SUFFIX}"
+                    docker build --platform "$IMAGE_PLATFORM" -t "$image" ./backend
+                    docker push --platform "$IMAGE_PLATFORM" "$image"
 
             - name: Build and publish frontend image for local Kubernetes
               run: |
-                  image="ghcr.io/cgaldan/femus-frontend:sha-${GITHUB_SHA}-local"
-                  docker build --platform linux/amd64 \
+                  image="ghcr.io/cgaldan/femus-frontend:sha-${GITHUB_SHA}${IMAGE_TAG_SUFFIX}-local"
+                  docker build --platform "$IMAGE_PLATFORM" \
                     -t "$image" \
                     --build-arg NEXT_PUBLIC_API_URL=http://localhost:18000 \
                     --build-arg NEXT_PUBLIC_WS_URL=ws://localhost:18000/ws \
                     ./frontend
-                  docker push --platform linux/amd64 "$image"
+                  docker push --platform "$IMAGE_PLATFORM" "$image"
